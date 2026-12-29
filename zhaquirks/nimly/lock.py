@@ -43,6 +43,7 @@ class NimlyDoorLock(CustomCluster, DoorLock):
             access="r",
             is_manufacturer_specific=True,
         )
+        # The code itself in plain text. Defined, but never exposed as an entity.
         nimly_last_pin_code: Final = ZCLAttributeDef(
             id=0x101,
             type=t.LVBytes,
@@ -115,16 +116,6 @@ def last_action_user_converter(value: int) -> int:
         translation_key="last_action_user",
         fallback_name="Last action user",
     )
-    .sensor(
-        endpoint_id=11,
-        cluster_id=NimlyDoorLock.cluster_id,
-        attribute_name=NimlyDoorLock.AttributeDefs.nimly_last_pin_code.name,
-        unique_id_suffix="last_pin_code",
-        attribute_converter=lambda value: value.hex(),
-        initially_disabled=True,
-        translation_key="last_pin_code",
-        fallback_name="Last PIN code",
-    )
     .switch(
         endpoint_id=11,
         cluster_id=NimlyDoorLock.cluster_id,
@@ -183,16 +174,6 @@ def last_action_user_converter(value: int) -> int:
         attribute_converter=last_action_user_converter,
         translation_key="last_action_user",
         fallback_name="Last action user",
-    )
-    .sensor(
-        endpoint_id=11,
-        cluster_id=NimlyDoorLock.cluster_id,
-        attribute_name=NimlyDoorLock.AttributeDefs.nimly_last_pin_code.name,
-        unique_id_suffix="last_pin_code",
-        attribute_converter=lambda value: value.hex(),
-        initially_disabled=True,
-        translation_key="last_pin_code",
-        fallback_name="Last PIN code",
     )
     .switch(
         endpoint_id=11,

@@ -1,7 +1,13 @@
 """Tests for Nimly lock quirks."""
 
+import pytest
+from zha.quirks import DEVICE_REGISTRY
+from zigpy.zcl import ClusterType
+
 import zhaquirks
+from zhaquirks.nimly import NIMLY
 from zhaquirks.nimly.lock import (
+    NimlyDoorLock,
     last_action_converter,
     last_action_source_converter,
     last_action_user_converter,
@@ -44,3 +50,22 @@ def test_last_action_user_converter() -> None:
     assert last_action_user_converter(0x02020010) == 16, (
         "Expected user ID 16 for value 0x02020010"
     )
+
+
+@pytest.mark.parametrize("model", ["EasyFingerTouch", "NimlyPRO"])
+def test_pin_code_is_not_an_entity(zigpy_device_from_v2_quirk, model: str) -> None:
+    """The last used PIN code opens the door, so no entity may expose it."""
+    device = zigpy_device_from_v2_quirk(
+        NIMLY,
+        model,
+        endpoint_ids=[11],
+        cluster_ids={11: {NimlyDoorLock.cluster_id: ClusterType.Server}},
+    )
+    entry = DEVICE_REGISTRY.match_entry(device)
+    attributes = {
+        getattr(metadata, "attribute_name", None)
+        for metadata in entry.zha_device_factory.quirk_definition.entity_metadata
+    }
+
+    assert NimlyDoorLock.AttributeDefs.nimly_last_lock_unlock_source.name in attributes
+    assert NimlyDoorLock.AttributeDefs.nimly_last_pin_code.name not in attributes
